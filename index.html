@@ -321,31 +321,50 @@
             <option value="2024">تعيين الكل: 2024</option>
           </select>
         </div>
-        ${found.map((f, idx) => `<div style="display:flex;gap:5px;margin-top:6px;">
-          <input id="ocrSz_${idx}" value="${f.size || ''}" style="flex:2.2;padding:6px;font-size:12px;">
-          <input id="ocrBr_${idx}" value="${f.brand || 'عام'}" style="flex:1.8;padding:6px;font-size:12px;">
-          <select id="ocrYr_${idx}" class="ocr-yr-all" style="flex:1.2;padding:6px;font-size:12px;"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option></select>
-          <input id="ocrQt_${idx}" type="number" value="${f.qty || 0}" style="flex:1;padding:6px;font-size:12px;">
+                ${found.map((f, idx) => `<div class="ocr-row" style="display:flex;gap:4px;margin-top:6px;align-items:center;">
+          <input class="ocr-sz" value="${f.size}" dir="ltr" style="flex:2.1;padding:6px;font-size:12px;">
+          <input class="ocr-br" value="${f.brand}" style="flex:1.7;padding:6px;font-size:12px;">
+          <select class="ocr-yr ocr-yr-all" style="flex:1.2;padding:6px;font-size:12px;"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option></select>
+          <input class="ocr-qt" type="number" value="${f.qty}" style="flex:0.9;padding:6px;font-size:12px;">
+          <button type="button" onclick="splitOCRRow(this)" title="تقسيم لسنة أخرى" style="background:#1e3a8a;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-weight:bold;cursor:pointer;">➕</button>
         </div>`).join('')}
-        <button class="btn btn-green" style="margin-top:10px;width:100%;font-size:14px;" onclick="confirmOCRItems(${found.length})">✅ اعتماد وإضافة الـ ${found.length} صنف للمخزون</button>
+        <button class="btn btn-green" style="margin-top:10px;width:100%;font-size:14px;" onclick="confirmOCRItems()">✅ اعتماد وإضافة الكل للمخزون</button>
       </div>`;
     } catch(e){
       box.innerHTML = '<div style="padding:10px;background:#fee2e2;color:#b91c1c;border-radius:8px;font-size:12px;font-weight:bold;">⚠️ خطأ في القراءة: ' + e.message + '</div>';
     }
   }
 
+  function splitOCRRow(btn){
+    const row = btn.closest('.ocr-row');
+    const clone = row.cloneNode(true);
+    clone.querySelector('.ocr-qt').value = '';
+    clone.querySelector('.ocr-yr').value = '2025';
+    row.after(clone);
+  }
 
-  async function confirmOCRItems(count){
+  async function confirmOCRItems(){
     const dt = document.getElementById('inDate').value;
     const rows = [];
-    for(let i=0; i<count; i++){
-      rows.push({ size: normSize(document.getElementById(`ocrSz_${i}`).value), brand: normBrand(document.getElementById(`ocrBr_${i}`).value), prod_year: document.getElementById(`ocrYr_${i}`).value, qty: Number(document.getElementById(`ocrQt_${i}`).value) || 0, stock_date: dt, note: 'مضاف عبر تصوير البوليصة' });
-    }
+    document.querySelectorAll('.ocr-row').forEach(r => {
+      const qty = Number(r.querySelector('.ocr-qt').value) || 0;
+      if(qty > 0){
+        rows.push({
+          size: normSize(r.querySelector('.ocr-sz').value),
+          brand: normBrand(r.querySelector('.ocr-br').value),
+          prod_year: r.querySelector('.ocr-yr').value,
+          qty: qty,
+          stock_date: dt,
+          note: 'مضاف عبر تصوير الورقة'
+        });
+      }
+    });
+    if(!rows.length) return alert('لا توجد كميات صالحة للحفظ');
     const { error } = await sb.from('inventory_stock').insert(rows);
     if(error) return alert('خطأ: ' + error.message);
     document.getElementById('ocrResultBox').innerHTML = '';
     await loadAllData();
-    alert('✅ تمت إضافة جميع أصناف البوليصة للمخزون بنجاح!');
+    alert(`✅ تمت إضافة ${rows.length} بند للمخزون وتوزيعها حسب السنوات بنجاح!`);
   }
 </script>
 </body>
