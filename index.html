@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة مخزون الإطارات | شركة الإطار الأول المحدودة</title>
+  <script>document.write('<scr'+'ipt src="https://jsdelivr.net"></scr'+'ipt><scr'+'ipt src="https://jsdelivr.net"></scr'+'ipt>');</script>
+  
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 12px; }
+  .container, .login-box { max-width: 980px; margin: auto; position: relative; z-index: 1; background: #ffffff; border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); overflow: hidden; }
+  .container::after, .login-box::after { content: ""; position: fixed; inset: 0; background: url('5467a47512503bb326d4bad61807b36966034809.jpeg') no-repeat center center; background-size: 92% auto; opacity: 0.22; pointer-events: none; z-index: 50; mix-blend-mode: multiply; }
+  .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 14px; gap: 10px; }
+  .header img { height: 52px; object-fit: contain; }
+  .header h1 { margin: 0; font-size: 18px; color: #1e3a8a; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+  .tab-btn { background: #eef4ff; border: 1px solid #64748b; border-radius: 8px; padding: 9px 4px; font-weight: 800; font-size: 13px; cursor: pointer; color: #0f172a; }
+  .tab-btn.active { background: rgba(30, 58, 138, 0.92); color: #fff; border-color: #1e3a8a; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  input, select { width: 100%; padding: 9px; background: #eef4ff; border: 1px solid #64748b; border-radius: 8px; font-weight: bold; color: #0f172a; font-size: 13px; }
+  .btn { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+  .btn-primary { background: #1e3a8a; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; text-align: center; }
+  .stat-box { background: #eef4ff; border: 1px solid #64748b; border-radius: 10px; padding: 8px; }
+  .stat-box b { display: block; font-size: 18px; color: #1e3a8a; }
+  .stat-box span { font-size: 11px; color: #475569; font-weight: bold; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+  th { background: rgba(30, 58, 138, 0.9); color: #fff; padding: 8px 5px; border: 1px solid #1e3a8a; }
+  td { padding: 7px 5px; border: 1px solid #94a3b8; background: #f8fafc; font-weight: bold; }
+  .low-stock { background: #fee2e2 !important; color: #b91c1c; }
+  .badge-yr { background: #dbeafe; color: #1e3a8a; padding: 2px 7px; border-radius: 6px; font-size: 11px; }
+  @media print { .no-print { display: none !important; } .container { box-shadow: none; padding: 0; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-box" style="max-width:400px;margin-top:40px;">
+  <div style="text-align:center;margin-bottom:16px;">
+    <img src="5467a47512503bb326d4bad61807b36966034809.jpeg" style="height:70px;">
+    <h2 style="color:#1e3a8a;margin:8px 0 4px;">نظام إدارة المخزون</h2>
+    <p style="margin:0;font-size:12px;color:#475569;">مربوط تلقائياً بدفتر سندات المستودع</p>
+  </div>
+  <input type="email" id="loginEmail" placeholder="البريد الإلكتروني" style="margin-bottom:10px;">
+  <input type="password" id="loginPass" placeholder="كلمة المرور" style="margin-bottom:14px;">
+  <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">دخول النظام</button>
+</div>
+<div id="mainApp" class="container" style="display:none;">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img src="5467a47512503bb326d4bad61807b36966034809.jpeg">
+      <div><h1>نظام إدارة مخزون الإطارات</h1><small style="color:#475569;font-weight:bold;">شركة الإطار الأول المحدودة | خصم وإضافة تلقائية مع السندات</small></div>
+    </div>
+    <div class="no-print" style="display:flex;gap:6px;"><button class="btn btn-green" onclick="window.print()">🖨️ طباعة الجرد</button><button class="btn btn-red" onclick="doLogout()">خروج</button></div>
+  </div>
+  <div class="card no-print" style="background:#fffbeb;border-color:#f59e0b;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+    <div style="font-size:12px;font-weight:bold;color:#92400e;">📅 احتساب السندات (الوارد/الصادر) ابتداءً من تاريخ الجرد:</div>
+    <div style="display:flex;gap:6px;align-items:center;"><input type="date" id="countStartDate" onchange="saveStartDate()" style="width:auto;padding:5px 8px;"><button class="btn btn-amber" style="padding:6px 10px;font-size:11px;" onclick="clearStartDate()">كل التواريخ</button></div>
+  </div>
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="setYearTab('ALL', this)">📦 كل المخزون</button>
+    <button class="tab-btn" onclick="setYearTab('2026', this)">🟢 مخزون 2026</button>
+    <button class="tab-btn" onclick="setYearTab('2025', this)">🔵 مخزون 2025</button>
+    <button class="tab-btn" onclick="setYearTab('2024', this)">🟠 مخزون 2024</button>
+    <button class="tab-btn" onclick="setYearTab('OLD', this)">⚪ أقدم من 2024</button>
+  </div>
+  <div class="stats">
+    <div class="stat-box"><b id="stOpening">0</b><span>الرصيد المُدخل / الجرد</span></div>
+    <div class="stat-box"><b id="stIn" style="color:#16a34a;">0</b><span>+ الوارد من السندات</span></div>
+    <div class="stat-box"><b id="stOut" style="color:#dc2626;">0</b><span>- الصادر من السندات</span></div>
+    <div class="stat-box" style="background:#dbeafe;"><b id="stNet">0</b><span>الرصيد الفعلي المتبقي</span></div>
+  </div>
+  <details class="card no-print">
+    <summary style="cursor:pointer;font-weight:900;color:#1e3a8a;font-size:14px;">➕ إضافة رصيد جرد يدوي أو تصوير بوليصة / فاتورة (OCR)</summary>
+    <div style="margin-top:12px;">
+      <div class="grid-form">
+        <div><label style="font-size:11px;">المقاس (مثال 235/65/16)</label><input type="text" id="inSize" placeholder="235/65/16"></div>
+        <div><label style="font-size:11px;">الماركة / العلامة</label><input type="text" id="inBrand" placeholder="هانكوك / ميشلان..."></div>
+        <div><label style="font-size:11px;">سنة الإنتاج</label><select id="inYear"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option></select></div>
+        <div><label style="font-size:11px;">الكمية</label><input type="number" id="inQty" placeholder="0"></div>
+        <div><label style="font-size:11px;">التاريخ</label><input type="date" id="inDate"></div>
+        <div><label style="font-size:11px;">ملاحظة / رقم بوليصة</label><input type="text" id="inNote" placeholder="جرد افتتاحي"></div>
+      </div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-primary" onclick="addStockManual()">💾 حفظ في المخزون</button>
+        <label class="btn btn-amber" style="display:inline-flex;align-items:center;gap:5px;">📷 تصوير بوليصة لاستخراج المقاسات تلقائياً<input type="file" accept="image/*" style="display:none;" onchange="scanPolicyOCR(this)"></label>
+      </div>
+      <div id="ocrResultBox" style="margin-top:10px;"></div>
+    </div>
+  </details>
+  <div class="card no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="text" id="searchBox" oninput="renderInventory()" placeholder="🔍 ابحث بالمقاس (مثلاً 235 أو 16) أو الماركة..." style="flex:2;min-width:200px;">
+    <select id="brandFilter" onchange="renderInventory()" style="flex:1;min-width:130px;"><option value="">كل الماركات</option></select>
+  </div>
+  <div class="card table-wrap">
+    <table><thead><tr><th>#</th><th>المقاس</th><th>الماركة</th><th>سنة الإنتاج</th><th>آخر تاريخ</th><th>رصيد الجرد</th><th>وارد (+)</th><th>صادر (-)</th><th>الرصيد المتبقي</th></tr></thead><tbody id="invTableBody"></tbody></table>
+  </div>
+  <details class="card no-print">
+    <summary style="cursor:pointer;font-weight:bold;color:#475569;font-size:13px;">📋 عرض وتعديل قيود الجرد المُدخلة يدوياً</summary>
+    <div class="table-wrap" style="margin-top:8px;"><table><thead><tr><th>التاريخ</th><th>المقاس</th><th>الماركة</th><th>السنة</th><th>الكمية</th><th>ملاحظة</th><th>حذف</th></tr></thead><tbody id="manualLogsBody"></tbody></table></div>
+  </details>
+</div>
+<script>
+  const SUPABASE_URL = 'https://' + 'hjfddgfryrhlkggdstnu.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_hoMxNr2-auBp2SM_mlkbfA_WdYeEW-2';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let openingList = [];
+  let custodyLogs = [];
+  let activeYearTab = 'ALL';
+
+  document.getElementById('inDate').valueAsDate = new Date();
+  const savedStart = localStorage.getItem('inv_start_date') || '';
+  document.getElementById('countStartDate').value = savedStart;
+
+  function saveStartDate(){ localStorage.setItem('inv_start_date', document.getElementById('countStartDate').value); renderInventory(); }
+  function clearStartDate(){ document.getElementById('countStartDate').value = ''; localStorage.removeItem('inv_start_date'); renderInventory(); }
+
+  async function init(){
+    const { data: { session } } = await sb.auth.getSession();
+    if(session){
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      await loadAllData();
+    }
+  }
+  init();
+
+  async function doLogin(){
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPass').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) return alert('خطأ في الدخول: ' + error.message);
+    init();
+  }
+  async function doLogout(){ await sb.auth.signOut(); location.reload(); }
+
+  async function loadAllData(){
+    const [resInv, resLogs] = await Promise.all([
+      sb.from('inventory_stock').select('*').order('stock_date', { ascending: false }),
+      sb.from('custody_logs').select('*')
+    ]);
+    openingList = resInv.data || [];
+    custodyLogs = resLogs.data || [];
+    populateBrandFilter();
+    renderInventory();
+    renderManualLogs();
+  }
+
+  function setYearTab(yr, btn){
+    activeYearTab = yr;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderInventory();
+  }
+
+  function normSize(s){ return (s || '').trim().replace(/\s+/g, '').replace(/R/gi, '/').replace(/--+/g, '/'); }
+  function normBrand(b){ return (b || 'غير محدد').trim(); }
+  function normYear(y){
+    const m = String(y || '').match(/20\d{2}/);
+    if(m) return m[0];
+    const d = String(y || '').trim();
+    if(d.length === 4 && /^\d{4}$/.test(d)) return '20' + d.slice(2);
+    return d || 'غير محدد';
+  }
+
+  function populateBrandFilter(){
+    const brands = new Set();
+    openingList.forEach(x => brands.add(normBrand(x.brand)));
+    custodyLogs.forEach(x => brands.add(normBrand(x.brand)));
+    const sel = document.getElementById('brandFilter');
+    sel.innerHTML = '<option value="">كل الماركات</option>' + [...brands].sort().map(b => `<option value="${b}">${b}</option>`).join('');
+  }
+
+  function renderInventory(){
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    const bFilter = document.getElementById('brandFilter').value;
+    const startDate = document.getElementById('countStartDate').value;
+    const map = {};
+    const getKey = (sz, br, yr) => `${normSize(sz)}||${normBrand(br)}||${normYear(yr)}`;
+
+    openingList.forEach(it => {
+      const yr = normYear(it.prod_year);
+      const k = getKey(it.size, it.brand, yr);
+      if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand), year: yr, date: it.stock_date || '', open: 0, inQty: 0, outQty: 0 };
+      map[k].open += Number(it.qty || 0);
+      if((it.stock_date || '') > map[k].date) map[k].date = it.stock_date;
+    });
+
+    custodyLogs.forEach(it => {
+      const logDate = (it.created_at || '').slice(0, 10);
+      if(startDate && logDate && logDate < startDate) return;
+      const yr = normYear(it.prod_year);
+      const k = getKey(it.size, it.brand, yr);
+      if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand), year: yr, date: logDate, open: 0, inQty: 0, outQty: 0 };
+      if(it.direction === 'IN') map[k].inQty += Number(it.qty || 0);
+      else map[k].outQty += Number(it.qty || 0);
+      if(logDate > map[k].date) map[k].date = logDate;
+    });
+
+    let items = Object.values(map).filter(row => {
+      if(activeYearTab === '2026' && row.year !== '2026') return false;
+      if(activeYearTab === '2025' && row.year !== '2025') return false;
+      if(activeYearTab === '2024' && row.year !== '2024') return false;
+      if(activeYearTab === 'OLD' && ['2026','2025','2024'].includes(row.year)) return false;
+      if(bFilter && row.brand !== bFilter) return false;
+      if(q && !row.size.toLowerCase().includes(q) && !row.brand.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    items.sort((a, b) => a.size.localeCompare(b.size));
+
+    let tOpen = 0, tIn = 0, tOut = 0, tNet = 0;
+    document.getElementById('invTableBody').innerHTML = items.map((r, i) => {
+      const net = r.open + r.inQty - r.outQty;
+      tOpen += r.open; tIn += r.inQty; tOut += r.outQty; tNet += net;
+      return `<tr><td>${i+1}</td><td dir="ltr">${r.size}</td><td>${r.brand}</td><td><span class="badge-yr">${r.year}</span></td><td>${r.date || '-'}</td><td>${r.open}</td><td style="color:#16a34a;">+${r.inQty}</td><td style="color:#dc2626;">-${r.outQty}</td><td class="${net <= 2 ? 'low-stock' : ''}" style="font-size:14px;">${net}</td></tr>`;
+    }).join('') || '<tr><td colspan="9">لا توجد بيانات مطابقة حالياً — جاهز لإدخال الجرد</td></tr>';
+
+    document.getElementById('stOpening').textContent = tOpen;
+    document.getElementById('stIn').textContent = tIn;
+    document.getElementById('stOut').textContent = tOut;
+    document.getElementById('stNet').textContent = tNet;
+  }
+
+  async function addStockManual(){
+    const size = normSize(document.getElementById('inSize').value);
+    const brand = normBrand(document.getElementById('inBrand').value);
+    const prod_year = document.getElementById('inYear').value;
+    const qty = Number(document.getElementById('inQty').value);
+    const stock_date = document.getElementById('inDate').value;
+    const note = document.getElementById('inNote').value.trim() || 'جرد يدوي';
+    if(!size || !qty) return alert('يرجى إدخال المقاس والكمية');
+    const { error } = await sb.from('inventory_stock').insert([{ size, brand, prod_year, qty, stock_date, note }]);
+    if(error) return alert('خطأ في الحفظ: ' + error.message);
+    document.getElementById('inSize').value = '';
+    document.getElementById('inQty').value = '';
+    await loadAllData();
+  }
+
+  function renderManualLogs(){
+    document.getElementById('manualLogsBody').innerHTML = openingList.map(it => `<tr><td>${it.stock_date || ''}</td><td dir="ltr">${it.size}</td><td>${it.brand}</td><td>${it.prod_year}</td><td>${it.qty}</td><td>${it.note || ''}</td><td><button class="btn btn-red" style="padding:3px 7px;font-size:11px;" onclick="delOpening('${it.id}')">حذف</button></td></tr>`).join('');
+  }
+
+  async function delOpening(id){
+    if(!confirm('حذف هذا القيد من الجرد؟')) return;
+    await sb.from('inventory_stock').delete().eq('id', id);
+    await loadAllData();
+  }
+
+  async function scanPolicyOCR(inp){
+    const file = inp.files[0]; if(!file) return;
+    const box = document.getElementById('ocrResultBox');
+    box.innerHTML = '<div style="padding:10px;background:#eef4ff;border-radius:8px;font-weight:bold;color:#1e3a8a;">⏳ جاري قراءة المقاسات والكميات من صورة البوليصة...</div>';
+    try {
+      const { data: { text } } = await Tesseract.recognize(file, 'eng+ara');
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const found = [];
+      const sizeRegex = /(\d{3}\s*[\/\\-]\s*\d{2}\s*[\/\\R-]\s*\d{2})/i;
+      lines.forEach(line => {
+        const m = line.match(sizeRegex);
+        if(m){
+          const sz = m[1].replace(/\s+/g,'').replace(/R/i,'/');
+          const rest = line.replace(m[0], '');
+          const nums = rest.match(/\b\d{1,3}\b/g);
+          const qty = nums ? Number(nums[nums.length - 1]) : 1;
+          found.push({ size: sz, qty: qty > 0 && qty < 500 ? qty : 1 });
+        }
+      });
+      if(!found.length){ box.innerHTML = '<div style="padding:8px;background:#fee2e2;color:#b91c1c;border-radius:8px;font-size:12px;">لم يتم التعرف على مقاسات واضحة في الصورة؛ أدخلها يدوياً.</div>'; return; }
+      box.innerHTML = `<div style="background:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:8px;"><b style="font-size:12px;color:#1e3a8a;">✅ تم استخراج ${found.length} مقاس من البوليصة (راجعها واضغط اعتماد):</b>${found.map((f, idx) => `<div style="display:flex;gap:6px;margin-top:6px;"><input id="ocrSz_${idx}" value="${f.size}" style="flex:2;"><input id="ocrBr_${idx}" placeholder="الماركة" value="${document.getElementById('inBrand').value || 'عام'}" style="flex:2;"><select id="ocrYr_${idx}" style="flex:1;"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select><input id="ocrQt_${idx}" type="number" value="${f.qty}" style="flex:1;"></div>`).join('')}<button class="btn btn-green" style="margin-top:8px;width:100%;" onclick="confirmOCRItems(${found.length})">✅ اعتماد وإضافة الكل للمخزون</button></div>`;
+    } catch(e){ box.innerHTML = '<div style="color:#dc2626;font-size:12px;">خطأ: ' + e.message + '</div>'; }
+  }
+
+  async function confirmOCRItems(count){
+    const dt = document.getElementById('inDate').value;
+    const rows = [];
+    for(let i=0; i<count; i++){
+      rows.push({ size: normSize(document.getElementById(`ocrSz_${i}`).value), brand: normBrand(document.getElementById(`ocrBr_${i}`).value), prod_year: document.getElementById(`ocrYr_${i}`).value, qty: Number(document.getElementById(`ocrQt_${i}`).value) || 0, stock_date: dt, note: 'مضاف عبر تصوير البوليصة' });
+    }
+    const { error } = await sb.from('inventory_stock').insert(rows);
+    if(error) return alert('خطأ: ' + error.message);
+    document.getElementById('ocrResultBox').innerHTML = '';
+    await loadAllData();
+    alert('✅ تمت إضافة جميع أصناف البوليصة للمخزون بنجاح!');
+  }
+</script>
+</body>
+</html>
