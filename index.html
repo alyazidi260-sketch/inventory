@@ -104,6 +104,8 @@
         <label class="btn btn-amber" style="display:inline-flex;align-items:center;gap:5px;">📷 تصوير بوليصة لاستخراج المقاسات تلقائياً<input type="file" accept="image/*" style="display:none;" onchange="scanPolicyOCR(this)"></label>
       </div>
       <div id="ocrResultBox" style="margin-top:10px;"></div>
+            <button type="button" class="btn btn-primary" style="margin-top:8px;width:100%;" onclick="import2025Data(this)">📥 استيراد قائمة جرد 2025 المعتمدة (39 صنف)</button>
+      
     </div>
   </details>
   <div class="card no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -467,6 +469,30 @@
     const { error } = await sb.from('inventory_stock').insert(rows);
     if(error){ btn.textContent = '💾 حفظ'; return alert('خطأ: ' + error.message); }
     await loadAllData();
+  }
+  async function import2025Data(btn){
+    if(!confirm('هل تريد استيراد الـ 39 صنفاً المعتمدة لموديل 2025 الآن؟')) return;
+    btn.textContent = '⏳ جاري الاستيراد...';
+    const items25 = [
+      ['205/65/16','واندا',1],['215/60/16','واندا',1],['215/60/16','هان مكس ايكو',1],['205/60/16','واندا',2],
+      ['235/70/16','سيف',1],['215/50/17','واندا',1],['225/45/17','اركرون',1],['225/60/17','هان مكس',1],
+      ['225/65/17','واندا',1],['225/65/17','هان مكس',1],['245/65/17','هان مكس',1],['265/70/17','هان مكس',1],
+      ['265/70/17','واندا دعسة',1],['275/65/17','سيف',2],['900R17','واندا',1],['215/55/18','واندا',1],
+      ['215/55/18','سيف',1],['225/55/18','واندا',5],['225/45/18','واندا',1],['245/45/18','واندا',2],
+      ['245/50/18','ريدانز',2],['245/60/18','ريدانز',3],['245/60/18','سيف',4],['245/60/18','واندا',2],
+      ['255/70/18','واندا',1],['275/65/18','واندا',1],['225/45/19','واندا',2],['225/45/19','سيف',5],
+      ['245/45/19','سيف',1],['235/55/19','هان مكس',1],['235/55/19','واندا',1],['245/55/19','هان مكس كلاسك',12],
+      ['245/55/19','واندا',14],['245/55/19','سيف',12],['285/50/20','واندا',2],['285/45/22','ريدانز',4],
+      ['235/65/16','واندا طبقات',3],['205/50/17','اركرون',16],['225/50/17','اركرون',2]
+    ];
+    const rows = items25.map(([size, brand, qty]) => ({
+      stock_date: '2026-12-29', size: normSize(size), brand: normBrand(brand), prod_year: '2025', qty, note: 'جرد 2025 المعتمد'
+    }));
+    const { error } = await sb.from('inventory_stock').insert(rows);
+    if(error){ btn.textContent = '📥 استيراد قائمة جرد 2025 المعتمدة (39 صنف)'; return alert('خطأ: ' + error.message); }
+    await loadAllData();
+    btn.remove();
+    alert('✅ تم استيراد الـ 39 صنفاً (121 إطاراً) بنجاح!');
   }
 
 </script>
