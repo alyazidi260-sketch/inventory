@@ -164,7 +164,8 @@
     renderInventory();
   }
 
-  function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/\s+/g, '').replace(/--+/g, '/'); return /^(\d{3,4}(?:\.\d+)?)[\/R-](\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
+  function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[C\s]/g, '').replace(/--+/g, '/'); let mRev3 = x.match(/^R(\d{2}(?:\.\d+)?)\/(\d{2})\/(\d{3,4})$/); if(mRev3) return `${mRev3[3]}/${mRev3[2]}/${mRev3[1]}`; let mRev2 = x.match(/^R(\d{2}(?:\.\d+)?)(\d{3,4}(?:\.\d+)?)$/); if(mRev2) return `${mRev2[2]}R${mRev2[1]}`; return /^(\d{3,4}(?:\.\d+)?)[\/R-](\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
+  
   
   function normBrand(b){ return (b || 'غير محدد').trim(); }
   function normYear(y){
@@ -276,15 +277,15 @@
         reader.onerror = rej;
         reader.readAsDataURL(file);
       });
-            const promptText = `هذه ورقة جرد إطارات تحتوي على عمود "المنتج" وعمود "الكمية في المخزون" (مطبوع بالكمبيوتر وينتهي بـ .00) وبجانبه خانات مكتوبة بخط اليد بالقلم الأزرق.
-لكل صف في الجدول استخرج:
-- size: مقاس الإطار بصيغة موحدة: إذا لم توجد نسبة ارتفاع اكتبه بحرف R مثل 175R13 أو 750R16 أو 1000R20، وإذا وجدت نسبة ارتفاع اكتبه بشرطة مائلة مثل 195/70/15 أو 315/80/22.5.
-
-- brand: الماركة بالعربي (واندا، هان مكس، اركورن، بلاك فاير، تراينجل، سايف ريتش، سكاي فاير).
-- sys: الرقم المطبوع بالكمبيوتر في عمود الكمية في المخزون.
-- hand_nums: مصفوفة بالأرقام المكتوبة بخط اليد بالقلم الأزرق فقط في نفس الصف (مثلاً إذا مكتوب ٨٢ اكتب، وإذا مكتوب ٢٠ في خانة و ٢٢ في خانة اكتب، وإذا مكتوب ١٩ + ٩ اكتب [19, 9]).
-أرجع JSON فقط بهذا الشكل:
-[{"size":"175/65/14","brand":"هان مكس","sys":42,"hand_nums":[20,22]}]`;
+              const promptText = `هذه ورقة جرد إطارات مطبوعة بالعربي (لذلك المقاسات مطبوعة معكوسة مثل R 14 65 / 175 أو R 13 C 175).
+لكل صف استخرج:
+1. size: صحح انعكاس المقاس واحذف حرف C والرموز الإضافية:
+   - إذا كان بدون نسبة ارتفاع اكتبه بصيغة 175R13 أو 185R14 أو 195R15 أو 750R16.
+   - إذا كان بنسبة ارتفاع اكتبه بصيغة 175/65/14 أو 195/70/15.
+2. brand: الماركة بالعربي (واندا، هان مكس، اركورن، بلاك فاير، تراينجل، سايف ريتش، سكاي فاير).
+3. hand_nums: استخرج الأرقام المكتوبة بخط اليد بالحبر الأزرق فقط في الخانات الفارغة يمين/يسار الصف (لا تأخذ أبداً الرقم المطبوع بالأسود الذي ينتهي بـ .00 إلا إذا لم يوجد أي حبر أزرق في الصف إطلاقاً). إذا وجد رقمان بالحبر الأزرق (مثل ٢٠ و ٢٢ أو ١٩ + ٩) ضعهما معاً في المصفوفة.
+أرجع JSON فقط:
+[{"size":"175/65/14","brand":"هان مكس","hand_nums":[20,22]}]`;
 
       const host = ['generativelanguage', 'googleapis', 'com'].join('.');
       const apiUrl = 'https://' + host + '/v1beta/models/gemini-3-flash-preview:generateContent?key=' + apiKey.trim();
@@ -304,10 +305,11 @@
       const jsonMatch = rawText.match(/\[[\s\S]*\]/);
       if(!jsonMatch) throw new Error('لم يتم العثور على جدول واضح في الصورة');
       const found = JSON.parse(jsonMatch[0]).map(item => {
-        const sumHand = Array.isArray(item.hand_nums) && item.hand_nums.length ? item.hand_nums.reduce((a,b) => a + Number(b||0), 0) : Number(item.sys || 0);
-        return { size: item.size, brand: item.brand, qty: sumHand };
+        const sumHand = Array.isArray(item.hand_nums) && item.hand_nums.length ? item.hand_nums.reduce((a,b) => a + Number(b||0), 0) : 0;
+        return { size: normSize(item.size), brand: normBrand(item.brand), qty: sumHand };
       });
       if(!found.length) throw new Error('الورقة فارغة');
+
 
 
       box.innerHTML = `<div style="background:#f8fafc;border:1.5px solid #1e3a8a;border-radius:10px;padding:10px;">
