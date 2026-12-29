@@ -283,7 +283,7 @@
 [{"size":"195/70/15","brand":"وانلي","qty":28}]`;
 
       const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-      const apiUrl = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey.trim();
+      const apiUrl = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + apiKey.trim();
       const resp = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
