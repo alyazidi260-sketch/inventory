@@ -179,7 +179,8 @@
   function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[C\s]/g, '').replace(/--+/g, '/'); let mRev3 = x.match(/^R(\d{2}(?:\.\d+)?)\/(\d{2})\/(\d{3,4})$/); if(mRev3) return `${mRev3[3]}/${mRev3[2]}/${mRev3[1]}`; let mRev2 = x.match(/^R(\d{2}(?:\.\d+)?)(\d{3,4}(?:\.\d+)?)$/); if(mRev2) return `${mRev2[2]}R${mRev2[1]}`; return /^(\d{3,4}(?:\.\d+)?)[\/R-](\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
   
   
-  function normBrand(b){ return (b || 'غير محدد').trim(); }
+  function normBrand(b){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا'); if(/وانلي/i.test(x)) return 'واندا'; return x || 'غير محدد'; }
+  
   function normYear(y){
     const m = String(y || '').match(/20\d{2}/);
     if(m) return m[0];
