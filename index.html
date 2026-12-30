@@ -4,14 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>إدارة مخزون الإطارات | شركة الإطار الأول المحدودة</title>
-<script>
-  const u1 = ['https:/', 'cdn.jsdelivr.net', 'npm', '@supabase', 'supabase-js@2'].join('/');
-  const u2 = ['https:/', 'cdn.jsdelivr.net', 'npm', 'tesseract.js@5', 'dist', 'tesseract.min.js'].join('/');
-  document.write('<scr'+'ipt src="'+u1+'"></scr'+'ipt><scr'+'ipt src="'+u2+'"></scr'+'ipt>');
-</script>
-  
-  
-  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 12px; }
@@ -80,7 +73,7 @@
     <div class="stat-box"><b id="stOut" style="color:#dc2626;">0</b><span>- الصادر من السندات</span></div>
     <div class="stat-box" style="background:#dbeafe;"><b id="stNet">0</b><span>الرصيد الفعلي المتبقي</span></div>
   </div>
-    <details class="card no-print" open>
+  <details class="card no-print" open>
     <summary style="cursor:pointer;font-weight:900;color:#16a34a;font-size:15px;">⚡ شاشة الجرد السريع (اكتب الكمية فقط لكل مقاس وماركة)</summary>
     <div style="margin-top:10px;">
       <input type="text" id="quickSearch" oninput="renderQuickList()" placeholder="🔍 ابحث سريعاً عن المقاس الذي تقف أمامه (مثلاً 265 أو 195 أو 16)..." style="margin-bottom:8px;border-color:#16a34a;">
@@ -104,8 +97,7 @@
         <label class="btn btn-amber" style="display:inline-flex;align-items:center;gap:5px;">📷 تصوير بوليصة لاستخراج المقاسات تلقائياً<input type="file" accept="image/*" style="display:none;" onchange="scanPolicyOCR(this)"></label>
       </div>
       <div id="ocrResultBox" style="margin-top:10px;"></div>
-            <button type="button" class="btn btn-primary" style="margin-top:8px;width:100%;" onclick="import2025Data(this)">📥 استيراد قائمة جرد 2025 المعتمدة (39 صنف)</button>
-      
+      <button type="button" class="btn btn-primary" style="margin-top:8px;width:100%;" onclick="import2025Data(this)">📥 استيراد قائمة جرد 2025 المعتمدة (39 صنف)</button>
     </div>
   </details>
   <div class="card no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -165,8 +157,7 @@
     populateBrandFilter();
     renderInventory();
     renderManualLogs();
-        renderQuickList();
-    
+    renderQuickList();
   }
 
   function setYearTab(yr, btn){
@@ -176,9 +167,56 @@
     renderInventory();
   }
 
-          function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/--+/g, '/'); return /^(\d{3,4}(?:\.\d+)?)([\/R-])(\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
-  
-        function normBrand(b, sz){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا').replace(/بلاك\s*فايبر/g, 'بلاك فاير'), s = normSize(sz || ''); if(/واندا|وانلي|wanda|wanli|wr\d+|c187/i.test(x)){ if(/طبقات|c187|wr068|wr198|8pr/i.test(x) || /^(175R13|185R14|195R14|195R15|205R16|225\/75\/16|235\/75\/15)$/.test(s)) return 'واندا طبقات'; const dual = /^(245\/75\/16|265\/70\/16|265\/65\/17)$/.test(s); if(dual){ if(/دعس|خشن|82|at|mt/i.test(x)) return 'واندا دعسة'; if(/ناعم|86/i.test(x)) return 'واندا ناعم'; } return 'واندا'; } if(/سيف\s*ريتش|سايف\s*ريتش|سافريتش|saferich|frc\d+/i.test(x)) return 'سيف ريتش'; if(/ريدانز|رينالز|rydanz|raidens|renals/i.test(x)) return 'ريدانز'; if(/اركرون|أركرون|archron/i.test(x)) return 'اركرون'; if(/^فاير$|فاير\s*02|black\s*factor|x-factor|بلاك\s*فاير/i.test(x)) return 'بلاك فاير'; if(/سنتارا|sentury|centara|landsail/i.test(x)) return 'سنتارا'; if(/تيانفو|tianfu/i.test(x)) return 'تيانفو'; if(/ميمبات|membat/i.test(x)) return 'ميمبات'; if(/هايدا|haida/i.test(x)) return 'هايدا'; if(/سكاي\s*فاير|skyfire/i.test(x)) return 'سكاي فاير'; if(/ترانيجل|تراينجل|triangle/i.test(x)) return 'ترانيجل'; if(/ديستون|deestone/i.test(x)) return 'ديستون'; if(/hx\s*05|hx05|grandrank/i.test(x)) return 'هان مكس HX05'; if(/hx\s*02|hx02/i.test(x)) return 'هان مكس HX02'; if(/hx\s*21|hx21/i.test(x)) return 'هان مكس HX21'; if(/classic|cl04|cl\d+/i.test(x)) return 'هان مكس كلاسك'; if(/هان\s*مكس|hanmix|mix-?200/i.test(x)){ const pr = x.match(/\b(8|10|14)\s*PR\b/i); if(pr) return `هان مكس ${pr[1]}PR`; if(/mix-?200/i.test(x)) return 'هان مكس 14PR'; } return x.replace(/\s+[A-Z0-9-]{2,}$/i, '').trim() || 'غير محدد'; }
+  function normSize(s) {
+    let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/-+/g, '/');
+    if (/^\d{3,4}(?:\.\d+)?R\d{2}(?:\.\d+)?$/.test(x)) return x;
+    x = x.replace(/^(\d{3,4}(?:\.\d+)?)R(\d{2}(?:\.\d+)?)$/, '$1/$2');
+    return x.replace(/\/+/g, '/');
+  }
+
+  function normBrand(b, sz) {
+    const raw = `${b || ''} ${sz || ''}`.trim();
+    const x = raw
+      .replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا')
+      .replace(/بلاك\s*فايبر/g, 'بلاك فاير');
+    const s = normSize(sz || '');
+
+    if (/hanmax|هان\s*مكس|hanmix|ec001|hx\s*05|hx05|hx\s*02|hx02|hx\s*21|hx21|classic|cl04|mix-?200|ايكو|كلاسك|جراند|grandrank/i.test(raw)) {
+      const pr = raw.match(/\b(8|10|12|14)\s*PR\b|PR\s*(8|10|12|14)\b/i);
+      if (pr) return `هان مكس ${pr[1] || pr[2]}PR`;
+      if (/mix-?200/i.test(raw)) return 'هان مكس 14PR';
+      if (/hx\s*05|hx05|grandrank/i.test(raw)) return 'هان مكس HX05';
+      if (/hx\s*02|hx02/i.test(raw)) return 'هان مكس HX02';
+      if (/hx\s*21|hx21/i.test(raw)) return 'هان مكس HX21';
+      if (/classic|cl04|كلاسك/i.test(raw)) return 'هان مكس كلاسك';
+      if (/eco|ايكو/i.test(raw)) return 'هان مكس ايكو';
+      return 'هان مكس';
+    }
+
+    if (/واندا|وانلي|wanda|wanli|wr\d+|c187/i.test(x)) {
+      const isDualSize = /^(245\/75\/16|265\/70\/16|265\/65\/17|245R75\/16|265R70\/16|265R65\/17)$/.test(s);
+      if (isDualSize) {
+        if (/دعس|خشن|\b82\b|\bat\b|\bmt\b/i.test(x)) return 'واندا دعسة';
+        if (/ناعم|\b86\b/i.test(x)) return 'واندا ناعم';
+      }
+      return 'واندا';
+    }
+
+    if (/raleigh|ريدانز|رلايدر|رينالز|rydanz|raidens|renals|\br06\b/i.test(raw)) return 'ريدانز';
+    if (/سيف\s*ريتش|سايف\s*ريتش|سافريتش|saferich|frc\d+/i.test(x)) return 'سيف ريتش';
+    if (/اركرون|أركرون|archron/i.test(x)) return 'اركرون';
+    if (/^فاير$|فاير\s*02|black\s*factor|x-factor|بلاك\s*فاير/i.test(x)) return 'بلاك فاير';
+    if (/سنتارا|sentury|centara|landsail/i.test(x)) return 'سنتارا';
+    if (/تيانفو|tianfu/i.test(x)) return 'تيانفو';
+    if (/ميمبات|membat/i.test(x)) return 'ميمبات';
+    if (/هايدا|haida/i.test(x)) return 'هايدا';
+    if (/سكاي\s*فاير|skyfire/i.test(x)) return 'سكاي فاير';
+    if (/ترانيجل|تراينجل|triangle/i.test(x)) return 'ترانيجل';
+    if (/ديستون|deestone/i.test(x)) return 'ديستون';
+    if (/مرشال|marshal/i.test(x)) return 'مرشال';
+
+    return (b || '').replace(/\s+[A-Z0-9-]{2,}$/i, '').trim() || 'غير محدد';
+  }
 
   function normYear(y){
     const m = String(y || '').match(/20\d{2}/);
@@ -190,8 +228,8 @@
 
   function populateBrandFilter(){
     const brands = new Set();
-    openingList.forEach(x => brands.add(normBrand(x.brand)));
-    custodyLogs.forEach(x => brands.add(normBrand(x.brand)));
+    openingList.forEach(x => brands.add(normBrand(x.brand, x.size)));
+    custodyLogs.forEach(x => brands.add(normBrand(x.brand, x.size)));
     const sel = document.getElementById('brandFilter');
     sel.innerHTML = '<option value="">كل الماركات</option>' + [...brands].sort().map(b => `<option value="${b}">${b}</option>`).join('');
   }
@@ -201,12 +239,12 @@
     const bFilter = document.getElementById('brandFilter').value;
     const startDate = document.getElementById('countStartDate').value;
     const map = {};
-        const getKey = (sz, br, yr) => `${normSize(sz)}|${normBrand(br, sz)}|${yr}`;
+    const getKey = (sz, br, yr) => `${normSize(sz)}|${normBrand(br, sz)}|${yr}`;
 
     openingList.forEach(it => {
       const yr = normYear(it.prod_year);
       const k = getKey(it.size, it.brand, yr);
-            if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand, it.size), year: yr, open: 0, inQty: 0, outQty: 0, date: '', openTs: '' };
+      if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand, it.size), year: yr, open: 0, inQty: 0, outQty: 0, date: '', openTs: '' };
       map[k].open += Number(it.qty || 0);
       if((it.stock_date || '') > map[k].date) map[k].date = it.stock_date;
       if((it.created_at || '') > map[k].openTs) map[k].openTs = it.created_at;
@@ -215,18 +253,14 @@
     custodyLogs.forEach(it => {
       const logDate = (it.created_at || '').slice(0, 10);
       if(startDate && logDate && logDate < startDate) return;
-                const yr = normYear(it.year || it.dot_year || it.prod_year);
-      
+      const yr = normYear(it.year || it.dot_year || it.prod_year);
       const k = getKey(it.size, it.brand, yr);
-            if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand, it.size), year: yr, open: 0, inQty: 0, outQty: 0, date: '', openTs: '' };
-      
+      if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand, it.size), year: yr, open: 0, inQty: 0, outQty: 0, date: '', openTs: '' };
       if(map[k].openTs && it.created_at && it.created_at < map[k].openTs) return;
       if(it.direction === 'IN') map[k].inQty += Number(it.qty || 0);
       else map[k].outQty += Number(it.qty || 0);
       if(logDate > map[k].date) map[k].date = logDate;
     });
-
-    
 
     let items = Object.values(map).filter(row => {
       if(activeYearTab === '2026' && row.year !== '2026') return false;
@@ -255,7 +289,7 @@
 
   async function addStockManual(){
     const size = normSize(document.getElementById('inSize').value);
-    const brand = normBrand(document.getElementById('inBrand').value);
+    const brand = normBrand(document.getElementById('inBrand').value, size);
     const prod_year = document.getElementById('inYear').value;
     const qty = Number(document.getElementById('inQty').value);
     const stock_date = document.getElementById('inDate').value;
@@ -278,7 +312,7 @@
     await loadAllData();
   }
 
-    async function scanPolicyOCR(inp){
+  async function scanPolicyOCR(inp){
     const file = inp.files[0]; if(!file) return;
     let apiKey = localStorage.getItem('gemini_inv_key') || '';
     if(!apiKey){
@@ -295,14 +329,12 @@
         reader.onerror = rej;
         reader.readAsDataURL(file);
       });
-              const promptText = `هذه ورقة جرد إطارات مطبوعة بالعربي (لذلك المقاسات مطبوعة معكوسة مثل R 14 65 / 175 أو R 13 C 175).
+      const promptText = `هذه ورقة جرد إطارات مطبوعة بالعربي (لذلك المقاسات مطبوعة معكوسة مثل R 14 65 / 175 أو R 13 C 175).
 لكل صف استخرج:
 1. size: صحح انعكاس المقاس واحذف حرف C والرموز الإضافية:
    - إذا كان بدون نسبة ارتفاع اكتبه بصيغة 175R13 أو 185R14 أو 195R15 أو 750R16.
    - إذا كان بنسبة ارتفاع اكتبه بصيغة 175/65/14 أو 195/70/15.
 2. brand: استخرج الماركة بدقة متناهية: في هان مكس: إذا وجدت ECO أو ايكو اكتب "هان مكس ايكو"، وإذا وجدت CLASSIC أو كلاسك اكتب "هان مكس كلاسك"، وإذا وجدت HX برقم اكتب "هان مكس جراند"، وإذا وجدت طبقات 8PR أو 10PR اكتب "هان مكس طبقات". وفي واندا: إذا وجدت طبقات 8PR أو 10PR (مثل -8) اكتب "واندا طبقات"، وإذا انتهى الرمز بـ 82 أو 87 اكتب "واندا دعسة"، وإذا انتهى بـ 86 اكتب "واندا ناعم"، وإلا اكتب "واندا". وباقي الماركات كما هي (اركرون، بلاك فاير، تراينجل، سيف ريتش، سكاي فاير، ريدانز، هايدا).
-
-
 3. hand_nums: استخرج الأرقام المكتوبة بخط اليد بالحبر الأزرق فقط في الخانات الفارغة يمين/يسار الصف (لا تأخذ أبداً الرقم المطبوع بالأسود الذي ينتهي بـ .00 إلا إذا لم يوجد أي حبر أزرق في الصف إطلاقاً). إذا وجد رقمان بالحبر الأزرق (مثل ٢٠ و ٢٢ أو ١٩ + ٩) ضعهما معاً في المصفوفة.
 أرجع JSON فقط:
 [{"size":"175/65/14","brand":"هان مكس","hand_nums":[20,22]}]`;
@@ -326,11 +358,9 @@
       if(!jsonMatch) throw new Error('لم يتم العثور على جدول واضح في الصورة');
       const found = JSON.parse(jsonMatch[0]).map(item => {
         const sumHand = Array.isArray(item.hand_nums) && item.hand_nums.length ? item.hand_nums.reduce((a,b) => a + Number(b||0), 0) : 0;
-        return { size: normSize(item.size), brand: normBrand(item.brand), qty: sumHand };
+        return { size: normSize(item.size), brand: normBrand(item.brand, item.size), qty: sumHand };
       });
       if(!found.length) throw new Error('الورقة فارغة');
-
-
 
       box.innerHTML = `<div style="background:#f8fafc;border:1.5px solid #1e3a8a;border-radius:10px;padding:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -341,7 +371,7 @@
             <option value="2024">تعيين الكل: 2024</option>
           </select>
         </div>
-                ${found.map((f, idx) => `<div class="ocr-row" style="display:flex;gap:4px;margin-top:6px;align-items:center;">
+        ${found.map((f) => `<div class="ocr-row" style="display:flex;gap:4px;margin-top:6px;align-items:center;">
           <input class="ocr-sz" value="${f.size}" dir="ltr" style="flex:2.1;padding:6px;font-size:12px;">
           <input class="ocr-br" value="${f.brand}" style="flex:1.7;padding:6px;font-size:12px;">
           <select class="ocr-yr ocr-yr-all" style="flex:1.2;padding:6px;font-size:12px;"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option></select>
@@ -371,7 +401,7 @@
       if(qty > 0){
         rows.push({
           size: normSize(r.querySelector('.ocr-sz').value),
-          brand: normBrand(r.querySelector('.ocr-br').value),
+          brand: normBrand(r.querySelector('.ocr-br').value, r.querySelector('.ocr-sz').value),
           prod_year: r.querySelector('.ocr-yr').value,
           qty: qty,
           stock_date: dt,
@@ -386,7 +416,8 @@
     await loadAllData();
     alert(`✅ تمت إضافة ${rows.length} بند للمخزون وتوزيعها حسب السنوات بنجاح!`);
   }
-        const PRESET_CATALOG = [
+
+  const PRESET_CATALOG = [
     ["175R13","واندا طبقات"],["175R13","بلاك فاير"],["175/70/13","اركرون"],["185/70/13","هان مكس كلاسك"],
     ["175/65/14","اركرون"],["175/65/14","هان مكس ايكو"],["175/70/14","اركرون"],["175/70/14","هان مكس كلاسك"],["175/70/14","هان مكس ايكو"],["175/70/14","واندا"],
     ["185R14","واندا طبقات"],["185R14","سيف ريتش"],["185R14","هان مكس كلاسك"],["185/70/14","هان مكس ايكو"],["185/70/14","واندا"],
@@ -435,13 +466,29 @@
     const box = document.getElementById('quickListBox');
     if(!box) return;
     const q = (document.getElementById('quickSearch')?.value || '').trim().toLowerCase();
-    const dt = document.getElementById('inDate')?.value || new Date().toISOString().slice(0,10);
-    const filtered = PRESET_CATALOG.filter(([sz, br]) => !q || normSize(sz).toLowerCase().includes(q) || br.toLowerCase().includes(q));
-    box.innerHTML = filtered.map(([rawSz, br], idx) => {
+    const counts = {};
+    for (let i = 0; i < openingList.length; i++) {
+      const x = openingList[i];
+      const yr = String(x.prod_year || '');
+      if (yr === '2026' || yr === '2025' || yr === '2024') {
+        const sNorm = normSize(x.size);
+        const bNorm = normBrand(x.brand, sNorm);
+        const k = `${sNorm}|${bNorm}|${yr}`;
+        counts[k] = (counts[k] || 0) + Number(x.qty || 0);
+      }
+    }
+    const filtered = PRESET_CATALOG.filter(([sz, rawBr]) => {
+      if (!q) return true;
+      const sNorm = normSize(sz);
+      const bNorm = normBrand(rawBr, sNorm);
+      return sNorm.toLowerCase().includes(q) || bNorm.toLowerCase().includes(q) || rawBr.toLowerCase().includes(q);
+    });
+    box.innerHTML = filtered.map(([rawSz, rawBr], idx) => {
       const sz = normSize(rawSz);
-      const done26 = openingList.filter(x => normSize(x.size)===sz && normBrand(x.brand)===br && x.prod_year==='2026').reduce((a,b)=>a+Number(b.qty||0),0);
-      const done25 = openingList.filter(x => normSize(x.size)===sz && normBrand(x.brand)===br && x.prod_year==='2025').reduce((a,b)=>a+Number(b.qty||0),0);
-      const done24 = openingList.filter(x => normSize(x.size)===sz && normBrand(x.brand)===br && x.prod_year==='2024').reduce((a,b)=>a+Number(b.qty||0),0);
+      const br = normBrand(rawBr, sz);
+      const done26 = counts[`${sz}|${br}|2026`] || 0;
+      const done25 = counts[`${sz}|${br}|2025`] || 0;
+      const done24 = counts[`${sz}|${br}|2024`] || 0;
       const hasAny = (done26 + done25 + done24) > 0;
       return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding:7px;margin-bottom:5px;border-radius:8px;border:1px solid ${hasAny?'#16a34a':'#cbd5e1'};background:${hasAny?'#f0fdf4':'#fff'};">
         <div style="min-width:135px;">
@@ -473,6 +520,7 @@
     if(error){ btn.textContent = '💾 حفظ'; return alert('خطأ: ' + error.message); }
     await loadAllData();
   }
+
   async function import2025Data(btn){
     if(!confirm('هل تريد استيراد الـ 39 صنفاً المعتمدة لموديل 2025 الآن؟')) return;
     btn.textContent = '⏳ جاري الاستيراد...';
@@ -489,7 +537,7 @@
       ['235/65/16','واندا طبقات',3],['205/50/17','اركرون',16],['225/50/17','اركرون',2]
     ];
     const rows = items25.map(([size, brand, qty]) => ({
-      stock_date: '2026-12-29', size: normSize(size), brand: normBrand(brand), prod_year: '2025', qty, note: 'جرد 2025 المعتمد'
+      stock_date: '2026-12-29', size: normSize(size), brand: normBrand(brand, size), prod_year: '2025', qty, note: 'جرد 2025 المعتمد'
     }));
     const { error } = await sb.from('inventory_stock').insert(rows);
     if(error){ btn.textContent = '📥 استيراد قائمة جرد 2025 المعتمدة (39 صنف)'; return alert('خطأ: ' + error.message); }
@@ -497,7 +545,6 @@
     btn.remove();
     alert('✅ تم استيراد الـ 39 صنفاً (121 إطاراً) بنجاح!');
   }
-
 </script>
 </body>
 </html>
