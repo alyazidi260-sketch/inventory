@@ -176,10 +176,11 @@
     renderInventory();
   }
 
-  function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[C\s]/g, '').replace(/--+/g, '/'); let mRev3 = x.match(/^R(\d{2}(?:\.\d+)?)\/(\d{2})\/(\d{3,4})$/); if(mRev3) return `${mRev3[3]}/${mRev3[2]}/${mRev3[1]}`; let mRev2 = x.match(/^R(\d{2}(?:\.\d+)?)(\d{3,4}(?:\.\d+)?)$/); if(mRev2) return `${mRev2[2]}R${mRev2[1]}`; return /^(\d{3,4}(?:\.\d+)?)[\/R-](\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
+          function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/--+/g, '/'); return /^(\d{3,4}(?:\.\d+)?)([\/R-])(\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
   
   
-  function normBrand(b){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا'); if(/وانلي/i.test(x)) return 'واندا'; return x || 'غير محدد'; }
+          function normBrand(b){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا').replace(/بلاك\s*فايبر/g, 'بلاك فاير'); if(/واندا|وانلي|wr\d+|c187/i.test(x)) return 'واندا'; if(/^فاير$|فاير\s*02|black\s*factor|x-factor|بلاك\s*فاير/i.test(x)) return 'بلاك فاير'; if(/hx\s*05|hx05|grandrank/i.test(x)) return 'هان مكس HX05'; if(/hx\s*02|hx02/i.test(x)) return 'هان مكس HX02'; if(/hx\s*21|hx21/i.test(x)) return 'هان مكس HX21'; if(/classic|cl04|cl\d+/i.test(x)) return 'هان مكس كلاسك'; if(/هان\s*مكس|hanmix|mix-?200/i.test(x)){ const pr = x.match(/\b(8|10|14)\s*PR\b/i); if(pr) return `هان مكس ${pr[1]}PR`; if(/mix-?200/i.test(x)) return 'هان مكس 14PR'; } return x || 'غير محدد'; }
+
   
   function normYear(y){
     const m = String(y || '').match(/20\d{2}/);
