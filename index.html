@@ -178,10 +178,8 @@
 
           function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/--+/g, '/'); return /^(\d{3,4}(?:\.\d+)?)([\/R-])(\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
   
-  
-          function normBrand(b){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا').replace(/بلاك\s*فايبر/g, 'بلاك فاير'); if(/واندا|وانلي|wr\d+|c187/i.test(x)) return 'واندا'; if(/^فاير$|فاير\s*02|black\s*factor|x-factor|بلاك\s*فاير/i.test(x)) return 'بلاك فاير'; if(/hx\s*05|hx05|grandrank/i.test(x)) return 'هان مكس HX05'; if(/hx\s*02|hx02/i.test(x)) return 'هان مكس HX02'; if(/hx\s*21|hx21/i.test(x)) return 'هان مكس HX21'; if(/classic|cl04|cl\d+/i.test(x)) return 'هان مكس كلاسك'; if(/هان\s*مكس|hanmix|mix-?200/i.test(x)){ const pr = x.match(/\b(8|10|14)\s*PR\b/i); if(pr) return `هان مكس ${pr[1]}PR`; if(/mix-?200/i.test(x)) return 'هان مكس 14PR'; } return x || 'غير محدد'; }
+        function normBrand(b, sz){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا').replace(/بلاك\s*فايبر/g, 'بلاك فاير'), s = normSize(sz || ''); if(/واندا|وانلي|wanda|wanli|wr\d+|c187/i.test(x)){ if(/طبقات|c187|wr068|wr198|8pr/i.test(x) || /^(175R13|185R14|195R14|195R15|205R16|225\/75\/16|235\/75\/15)$/.test(s)) return 'واندا طبقات'; const dual = /^(245\/75\/16|265\/70\/16|265\/65\/17)$/.test(s); if(dual){ if(/دعس|خشن|82|at|mt/i.test(x)) return 'واندا دعسة'; if(/ناعم|86/i.test(x)) return 'واندا ناعم'; } return 'واندا'; } if(/سيف\s*ريتش|سايف\s*ريتش|سافريتش|saferich|frc\d+/i.test(x)) return 'سيف ريتش'; if(/ريدانز|رينالز|rydanz|raidens|renals/i.test(x)) return 'ريدانز'; if(/اركرون|أركرون|archron/i.test(x)) return 'اركرون'; if(/^فاير$|فاير\s*02|black\s*factor|x-factor|بلاك\s*فاير/i.test(x)) return 'بلاك فاير'; if(/سنتارا|sentury|centara|landsail/i.test(x)) return 'سنتارا'; if(/تيانفو|tianfu/i.test(x)) return 'تيانفو'; if(/ميمبات|membat/i.test(x)) return 'ميمبات'; if(/هايدا|haida/i.test(x)) return 'هايدا'; if(/سكاي\s*فاير|skyfire/i.test(x)) return 'سكاي فاير'; if(/ترانيجل|تراينجل|triangle/i.test(x)) return 'ترانيجل'; if(/ديستون|deestone/i.test(x)) return 'ديستون'; if(/hx\s*05|hx05|grandrank/i.test(x)) return 'هان مكس HX05'; if(/hx\s*02|hx02/i.test(x)) return 'هان مكس HX02'; if(/hx\s*21|hx21/i.test(x)) return 'هان مكس HX21'; if(/classic|cl04|cl\d+/i.test(x)) return 'هان مكس كلاسك'; if(/هان\s*مكس|hanmix|mix-?200/i.test(x)){ const pr = x.match(/\b(8|10|14)\s*PR\b/i); if(pr) return `هان مكس ${pr[1]}PR`; if(/mix-?200/i.test(x)) return 'هان مكس 14PR'; } return x.replace(/\s+[A-Z0-9-]{2,}$/i, '').trim() || 'غير محدد'; }
 
-  
   function normYear(y){
     const m = String(y || '').match(/20\d{2}/);
     if(m) return m[0];
@@ -203,12 +201,12 @@
     const bFilter = document.getElementById('brandFilter').value;
     const startDate = document.getElementById('countStartDate').value;
     const map = {};
-    const getKey = (sz, br, yr) => `${normSize(sz)}||${normBrand(br)}||${normYear(yr)}`;
+        const getKey = (sz, br, yr) => `${normSize(sz)}|${normBrand(br, sz)}|${yr}`;
 
     openingList.forEach(it => {
       const yr = normYear(it.prod_year);
       const k = getKey(it.size, it.brand, yr);
-      if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand), year: yr, date: it.stock_date || '', openTs: it.created_at || '', open: 0, inQty: 0, outQty: 0 };
+            if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand, it.size), year: yr, open: 0, inQty: 0, outQty: 0, date: '', openTs: '' };
       map[k].open += Number(it.qty || 0);
       if((it.stock_date || '') > map[k].date) map[k].date = it.stock_date;
       if((it.created_at || '') > map[k].openTs) map[k].openTs = it.created_at;
@@ -220,7 +218,8 @@
                 const yr = normYear(it.year || it.dot_year || it.prod_year);
       
       const k = getKey(it.size, it.brand, yr);
-      if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand), year: yr, date: logDate, openTs: '', open: 0, inQty: 0, outQty: 0 };
+            if(!map[k]) map[k] = { size: normSize(it.size), brand: normBrand(it.brand, it.size), year: yr, open: 0, inQty: 0, outQty: 0, date: '', openTs: '' };
+      
       if(map[k].openTs && it.created_at && it.created_at < map[k].openTs) return;
       if(it.direction === 'IN') map[k].inQty += Number(it.qty || 0);
       else map[k].outQty += Number(it.qty || 0);
